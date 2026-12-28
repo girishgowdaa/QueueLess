@@ -7,7 +7,6 @@ target/
 !**/src/test/**/target/
 
 # Protect database credentials
-/src/main/resources/application.properties
 
 # Environment variables and secrets
 .env
