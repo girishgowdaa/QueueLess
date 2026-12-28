@@ -1,0 +1,841 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Queue Management | QueueLess</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: #f4f6fc;
+    color: #20243a;
+}
+
+header {
+    background: #211b45;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 {
+    font-size: 23px;
+}
+
+header span {
+    color: #b7a9ff;
+}
+
+.header-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 11px 17px;
+    font-weight: 700;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.logout {
+    background: white;
+    color: #211b45;
+}
+
+.container {
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: #777d91;
+}
+
+.controls {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 5px 20px #20243a0a;
+    margin-bottom: 25px;
+}
+
+.field {
+    flex: 1;
+    min-width: 220px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dddfea;
+    border-radius: 9px;
+    outline: none;
+    background: white;
+}
+
+.primary {
+    background: #6652d9;
+    color: white;
+}
+
+.refresh {
+    background: #ece9ff;
+    color: #5946c3;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #20243a0a;
+    border-left: 4px solid #6652d9;
+}
+
+.stat-card:nth-child(2) {
+    border-left-color: #e5a52b;
+}
+
+.stat-card:nth-child(3) {
+    border-left-color: #2685d8;
+}
+
+.stat-card:nth-child(4) {
+    border-left-color: #159b62;
+}
+
+.stat-card p {
+    color: #777d91;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+}
+
+.queue-card {
+    background: white;
+    padding: 23px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #20243a0a;
+}
+
+.queue-card h2 {
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+th, td {
+    padding: 16px 12px;
+    text-align: left;
+    border-bottom: 1px solid #eff0f5;
+    font-size: 13px;
+}
+
+th {
+    color: #777d91;
+    background: #fafaff;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.WAITING {
+    background: #fff3d9;
+    color: #a46b00;
+}
+
+.SERVING {
+    background: #e2f0ff;
+    color: #1766b0;
+}
+
+.COMPLETED {
+    background: #ddf7e9;
+    color: #16834c;
+}
+
+.SKIPPED {
+    background: #ffe5e5;
+    color: #c43b3b;
+}
+
+.CANCELLED {
+    background: #ffe2e2;
+    color: #c62828;
+}
+
+.action-btn {
+    padding: 8px 11px;
+    font-size: 11px;
+    margin: 3px;
+    color: white;
+    background: #6652d9;
+}
+
+.complete-btn {
+    background: #159b62;
+}
+
+.skip-btn {
+    background: #d64b4b;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #888da0;
+}
+
+#message {
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.queue-info {
+    color: #777d91;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+@media(max-width: 850px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 500px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 18px 5%;
+    }
+
+    .heading h1 {
+        font-size: 23px;
+    }
+
+    .controls {
+        padding: 17px;
+    }
+
+    .controls button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Queue<span>Less</span> | Owner</h2>
+
+    <div class="header-right">
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Owner Live Queue Overview</h1>
+        <p>Monitor customers, track waiting times and manage your service queues.</p>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="controls">
+
+        <div class="field">
+            <label for="serviceSelect">Select Service</label>
+            <select id="serviceSelect">
+                <option value="">Loading services...</option>
+            </select>
+        </div>
+
+        <button class="primary" onclick="loadQueue()">
+            View Queue
+        </button>
+
+        <button class="refresh" onclick="loadQueue()">
+            ↻ Refresh
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Customers</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Waiting</p>
+            <h2 id="waitingCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Currently Serving</p>
+            <h2 id="servingCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed</p>
+            <h2 id="completedCount">0</h2>
+        </div>
+
+    </div>
+
+    <div class="queue-card">
+
+        <h2>Customer Queue Details</h2>
+
+        <p class="queue-info" id="queueInfo">
+            Select a service to view customer details.
+        </p>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Token</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>AI Estimated Wait</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="queueTable">
+                    <tr>
+                        <td colspan="7" class="empty">
+                            Select a service to view its queue.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const serviceSelect = document.getElementById("serviceSelect");
+const queueTable = document.getElementById("queueTable");
+const message = document.getElementById("message");
+
+let csrfToken = "";
+let queueEntries = [];
+let autoRefreshTimer = null;
+let loadingQueue = false;
+
+// DISPLAY MESSAGES
+
+function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.style.color = isError ? "#d64b4b" : "#16834c";
+}
+
+// FORMAT WAITING TIME
+
+function formatWaitingTime(minutes) {
+
+    const totalMinutes = Math.max(
+        0,
+        Math.round(Number(minutes) || 0)
+    );
+
+    if (totalMinutes < 60) {
+        return totalMinutes + (
+            totalMinutes === 1 ? " minute" : " minutes"
+        );
+    }
+
+    const hours = Math.floor(totalMinutes / 60);
+    const remainingMinutes = totalMinutes % 60;
+
+    let result = hours + (
+        hours === 1 ? " hour" : " hours"
+    );
+
+    if (remainingMinutes > 0) {
+        result += " " + remainingMinutes + (
+            remainingMinutes === 1 ? " minute" : " minutes"
+        );
+    }
+
+    return result;
+}
+
+// LOAD CSRF TOKEN
+
+async function loadCsrf() {
+
+    const response = await fetch("/api/csrf");
+
+    if (!response.ok) {
+        throw new Error("Could not load security token.");
+    }
+
+    const data = await response.json();
+
+    csrfToken = data.token;
+
+    if (!csrfToken) {
+        throw new Error("Security token unavailable.");
+    }
+}
+
+// LOAD SERVICES
+
+async function loadServices() {
+
+    try {
+
+        const response = await fetch("/api/services");
+
+        if (!response.ok) {
+            throw new Error("Unable to load services.");
+        }
+
+        const services = await response.json();
+
+        serviceSelect.innerHTML =
+            '<option value="">Choose a service</option>';
+
+        services.forEach(service => {
+
+            const option = document.createElement("option");
+
+            option.value = service.id;
+            option.textContent = service.serviceName;
+
+            serviceSelect.appendChild(option);
+        });
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+    }
+}
+
+// LOAD QUEUE
+
+async function loadQueue() {
+
+    const serviceId = serviceSelect.value;
+
+    if (!serviceId) {
+        showMessage("Please select a service.", true);
+        return;
+    }
+
+    if (loadingQueue) {
+        return;
+    }
+
+    loadingQueue = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/queue/owner/service/" +
+            encodeURIComponent(serviceId)
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load queue.");
+        }
+
+        queueEntries = await response.json();
+
+        renderQueue();
+
+        showMessage("Queue updated successfully.");
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+    } finally {
+
+        loadingQueue = false;
+    }
+}
+
+// RENDER QUEUE
+
+function renderQueue() {
+
+    queueTable.innerHTML = "";
+
+    const waiting = queueEntries.filter(
+        entry => entry.status === "WAITING"
+    ).length;
+
+    const serving = queueEntries.filter(
+        entry => entry.status === "SERVING"
+    ).length;
+
+    const completed = queueEntries.filter(
+        entry => entry.status === "COMPLETED"
+    ).length;
+
+    const skipped = queueEntries.filter(
+        entry => entry.status === "SKIPPED"
+    ).length;
+
+    const cancelled = queueEntries.filter(
+        entry => entry.status === "CANCELLED"
+    ).length;
+
+    document.getElementById("totalCount").textContent =
+        queueEntries.length;
+
+    document.getElementById("waitingCount").textContent =
+        waiting;
+
+    document.getElementById("servingCount").textContent =
+        serving;
+
+    document.getElementById("completedCount").textContent =
+        completed;
+
+    document.getElementById("queueInfo").textContent =
+        "Total " + queueEntries.length +
+        " customers | " + waiting +
+        " waiting | " + serving +
+        " serving | " + completed +
+        " completed | " + skipped +
+        " skipped | " + cancelled + " cancelled.";
+
+    if (queueEntries.length === 0) {
+
+        queueTable.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    No customers in this queue yet.
+                </td>
+            </tr>`;
+
+        return;
+    }
+
+    const sortedEntries = [...queueEntries].sort((a, b) => {
+
+        const aTime = new Date(a.joinedAt || 0).getTime();
+        const bTime = new Date(b.joinedAt || 0).getTime();
+
+        return aTime - bTime;
+    });
+
+    let position = 0;
+
+    sortedEntries.forEach(entry => {
+
+        const row = document.createElement("tr");
+
+        const customerName =
+            entry.customer?.fullName || "Customer";
+
+        const serviceName =
+            entry.businessService?.serviceName || "Service";
+
+        const status =
+            String(entry.status || "WAITING").toUpperCase();
+
+        const token = entry.tokenNumber || "-";
+
+        const waitTime =
+            Number(entry.estimatedWaitMinutes) || 0;
+
+        let queuePosition = "--";
+
+        if (status === "WAITING") {
+            position++;
+            queuePosition = position;
+        }
+
+        let displayedWait = "--";
+
+        if (status === "WAITING") {
+            displayedWait = formatWaitingTime(waitTime);
+        } else if (status === "SERVING") {
+            displayedWait = "In progress";
+        } else if (status === "COMPLETED") {
+            displayedWait = "Completed";
+        } else if (status === "SKIPPED") {
+            displayedWait = "Skipped";
+        } else if (status === "CANCELLED") {
+            displayedWait = "Cancelled";
+        }
+
+        let actions = "";
+
+        if (status === "WAITING") {
+
+            actions = `
+                <button class="action-btn"
+                    onclick="updateStatus(${Number(entry.id)}, 'SERVING')">
+                    Call
+                </button>
+
+                <button class="action-btn skip-btn"
+                    onclick="updateStatus(${Number(entry.id)}, 'SKIPPED')">
+                    Skip
+                </button>
+            `;
+
+        } else if (status === "SERVING") {
+
+            actions = `
+                <button class="action-btn complete-btn"
+                    onclick="updateStatus(${Number(entry.id)}, 'COMPLETED')">
+                    Complete
+                </button>
+            `;
+
+        } else if (status === "CANCELLED") {
+
+            actions = `
+                <span style="color:#c62828;font-weight:700;">
+                    Customer cancelled
+                </span>
+            `;
+        }
+
+        const validStatuses = [
+            "WAITING",
+            "SERVING",
+            "COMPLETED",
+            "SKIPPED",
+            "CANCELLED"
+        ];
+
+        const validStatus = validStatuses.includes(status)
+            ? status
+            : "WAITING";
+
+        row.innerHTML = `
+            <td><strong>${queuePosition}</strong></td>
+
+            <td><strong>${escapeHTML(token)}</strong></td>
+
+            <td>${escapeHTML(customerName)}</td>
+
+            <td>${escapeHTML(serviceName)}</td>
+
+            <td>${escapeHTML(displayedWait)}</td>
+
+            <td>
+                <span class="status ${validStatus}">
+                    ${validStatus}
+                </span>
+            </td>
+
+            <td>${actions}</td>
+        `;
+
+        queueTable.appendChild(row);
+    });
+}
+
+// PREVENT HTML INJECTION
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// UPDATE QUEUE STATUS
+
+async function updateStatus(queueId, status) {
+
+    try {
+
+        const response = await fetch(
+            "/api/queue/owner/" + queueId + "/status",
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                },
+
+                body: JSON.stringify({
+                    status: status
+                })
+            }
+        );
+
+        if (!response.ok) {
+
+            const result = await response.text();
+
+            throw new Error(
+                result || "Unable to update customer status."
+            );
+        }
+
+        await loadQueue();
+
+        showMessage(
+            "Customer status updated to " + status + "."
+        );
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+    }
+}
+
+// AUTOMATIC REFRESH
+
+function startAutoRefresh() {
+
+    if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+    }
+
+    autoRefreshTimer = setInterval(() => {
+
+        if (serviceSelect.value) {
+            loadQueue();
+        }
+
+    }, 5000);
+}
+
+// LOGOUT
+
+async function logout() {
+
+    try {
+
+        const response = await fetch("/logout", {
+            method: "POST",
+
+            headers: {
+                "X-CSRF-TOKEN": csrfToken
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Logout failed. Please try again.");
+        }
+
+        window.location.href = "/owner-login.html";
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+    }
+}
+
+// INITIALIZE
+
+async function initialize() {
+
+    try {
+
+        await loadCsrf();
+        await loadServices();
+
+        startAutoRefresh();
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+    }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>

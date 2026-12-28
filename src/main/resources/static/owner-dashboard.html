@@ -1,0 +1,839 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Owner Dashboard | QueueLess</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: #f4f5fb;
+            color: #20243a;
+        }
+
+        header {
+            background: #171b38;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        header span {
+            color: #a99aff;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #777d91;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(30,35,70,.06);
+            margin-bottom: 22px;
+        }
+
+        /* ANALYTICS */
+
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .analytics-header h2 {
+            margin: 0;
+        }
+
+        .business-select {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .business-select select {
+            min-width: 220px;
+            padding: 11px;
+            border: 1px solid #dddfea;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #20243a;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            padding: 22px;
+            border: 1px solid #eceef5;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        .stat-card p {
+            margin: 0 0 12px;
+            color: #777d91;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 30px;
+            color: #5948e8;
+        }
+
+        .stat-icon {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .analytics-message {
+            color: #777d91;
+            font-size: 12px;
+            margin-top: 18px;
+        }
+
+        /* PERFORMANCE CHART */
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 330px;
+            margin-top: 20px;
+        }
+
+        .chart-card h2 {
+            margin-top: 0;
+        }
+
+        #reader {
+            max-width: 450px;
+            margin: 20px auto;
+        }
+
+        .message {
+            color: #777d91;
+            text-align: center;
+            padding: 12px;
+        }
+
+        .result {
+            display: none;
+            border: 1px solid #e5e7f0;
+            border-radius: 15px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .detail {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail span:first-child {
+            color: #777d91;
+        }
+
+        .detail span:last-child {
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff3d6;
+            color: #946200;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        button {
+            border: 0;
+            background: #6652dc;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 9px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5140bd;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .queue-btn {
+            background: #a99aff;
+            color: #171b38;
+        }
+
+        .queue-btn:hover {
+            background: #c0b5ff;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #171b38;
+        }
+
+        .logout-btn:hover {
+            background: #eeeeff;
+        }
+
+        @media(max-width: 700px) {
+            .container {
+                margin-top: 25px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .business-select {
+                width: 100%;
+            }
+
+            .business-select select {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Queue<span>Less</span></h2>
+
+    <div class="header-actions">
+        <button class="queue-btn"
+                onclick="window.location.href='/owner-queue.html'">
+            Live Queue Management
+        </button>
+
+        <button class="logout-btn" onclick="logout()">
+            Logout
+        </button>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Owner Dashboard</h1>
+        <p>
+            Monitor your business performance, manage queues
+            and verify customer tickets.
+        </p>
+    </div>
+
+    <!-- QUEUE ANALYTICS -->
+
+    <div class="card">
+
+        <div class="analytics-header">
+            <h2>📊 Queue Analytics</h2>
+
+            <div class="business-select">
+
+                <select id="businessId" onchange="loadAnalytics()">
+                    <option value="">Loading businesses...</option>
+                </select>
+
+                <button onclick="loadAnalytics()">
+                    Refresh
+                </button>
+
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <p>Total Customers Today</p>
+                <h2 id="totalCustomers">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <p>Waiting Customers</p>
+                <h2 id="waitingCustomers">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔔</div>
+                <p>Currently Serving</p>
+                <h2 id="servingCustomers">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <p>Completed Customers</p>
+                <h2 id="completedCustomers">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏭️</div>
+                <p>Skipped Customers</p>
+                <h2 id="skippedCustomers">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <p>Average Estimated Wait</p>
+                <h2 id="averageWait">--</h2>
+            </div>
+
+        </div>
+
+        <p class="analytics-message" id="analyticsMessage">
+            Loading analytics...
+        </p>
+
+    </div>
+
+    <!-- QUEUE PERFORMANCE CHART -->
+
+    <div class="card chart-card">
+
+        <h2>📈 Queue Performance</h2>
+
+        <p style="color:#777d91;font-size:13px;">
+            Today's customer distribution for the selected business.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="queueChart"></canvas>
+        </div>
+
+        <p class="analytics-message" id="chartMessage">
+            Waiting for analytics data...
+        </p>
+
+    </div>
+
+    <!-- QR SCANNER -->
+
+    <div class="card">
+
+        <h2>QR Ticket Scanner</h2>
+
+        <p>
+            Allow camera access and scan the QR code
+            displayed on the customer's digital ticket.
+        </p>
+
+        <div id="reader"></div>
+
+        <p class="message" id="scanMessage">
+            Waiting for QR code...
+        </p>
+
+    </div>
+
+    <!-- TICKET RESULT -->
+
+    <div class="card result" id="ticketResult">
+
+        <h2>Ticket Verified ✓</h2>
+
+        <div class="detail">
+            <span>Token Number</span>
+            <span id="token"></span>
+        </div>
+
+        <div class="detail">
+            <span>Customer Name</span>
+            <span id="customer"></span>
+        </div>
+
+        <div class="detail">
+            <span>Service</span>
+            <span id="service"></span>
+        </div>
+
+        <div class="detail">
+            <span>Estimated Wait</span>
+            <span id="wait"></span>
+        </div>
+
+        <div class="detail">
+            <span>Queue Status</span>
+            <span id="status" class="status"></span>
+        </div>
+
+        <button onclick="scanAgain()">
+            Scan Another Ticket
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+// =========================
+// QUEUE PERFORMANCE CHART
+// =========================
+
+let queueChart = null;
+
+function initializeChart() {
+
+    const ctx = document.getElementById("queueChart");
+
+    if (!ctx || typeof Chart === "undefined") {
+        document.getElementById("chartMessage").textContent =
+            "Chart library could not be loaded. Check your internet connection.";
+        return;
+    }
+
+    queueChart = new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+            labels: [
+                "Total Customers",
+                "Waiting",
+                "Serving",
+                "Completed",
+                "Skipped"
+            ],
+
+            datasets: [{
+                label: "Customers",
+
+                data: [0, 0, 0, 0, 0],
+
+                backgroundColor: [
+                    "#6652dc",
+                    "#f0b44c",
+                    "#4b9be8",
+                    "#36b37e",
+                    "#e56b75"
+                ],
+
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    },
+                    title: {
+                        display: true,
+                        text: "Number of Customers"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+
+    });
+
+}
+
+
+// Update chart using analytics API data.
+function updateChart(data) {
+
+    if (!queueChart) {
+        return;
+    }
+
+    queueChart.data.datasets[0].data = [
+        data.totalCustomers ?? 0,
+        data.waitingCustomers ?? 0,
+        data.servingCustomers ?? 0,
+        data.completedCustomers ?? 0,
+        data.skippedCustomers ?? 0
+    ];
+
+    queueChart.update();
+
+    document.getElementById("chartMessage").textContent =
+        "Chart updated with today's queue data.";
+
+}
+
+
+// =========================
+// LOAD BUSINESSES
+// =========================
+
+async function loadBusinesses() {
+
+    const dropdown = document.getElementById("businessId");
+    const message = document.getElementById("analyticsMessage");
+
+    try {
+
+        const response = await fetch("/api/businesses");
+
+        if (!response.ok) {
+            throw new Error("Unable to load businesses.");
+        }
+
+        const businesses = await response.json();
+
+        dropdown.innerHTML = "";
+
+        if (!Array.isArray(businesses) || businesses.length === 0) {
+
+            dropdown.innerHTML =
+                '<option value="">No businesses found</option>';
+
+            message.textContent = "No businesses are available.";
+            return;
+        }
+
+        businesses.forEach(business => {
+
+            const option = document.createElement("option");
+
+            option.value = business.id;
+
+            option.textContent =
+                business.businessName ||
+                business.name ||
+                "Business " + business.id;
+
+            dropdown.appendChild(option);
+
+        });
+
+        await loadAnalytics();
+
+    } catch (error) {
+
+        dropdown.innerHTML =
+            '<option value="">Failed to load businesses</option>';
+
+        message.textContent = error.message;
+
+    }
+}
+
+
+// =========================
+// QUEUE ANALYTICS
+// =========================
+
+async function loadAnalytics() {
+
+    const businessId =
+        document.getElementById("businessId").value;
+
+    const message =
+        document.getElementById("analyticsMessage");
+
+    if (!businessId || Number(businessId) <= 0) {
+        return;
+    }
+
+    message.textContent = "Updating analytics...";
+
+    try {
+
+        const response = await fetch(
+            `/api/owner/analytics/${encodeURIComponent(businessId)}`
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to load analytics. Check owner login and business selection."
+            );
+        }
+
+        const data = await response.json();
+
+        document.getElementById("totalCustomers").textContent =
+            data.totalCustomers ?? 0;
+
+        document.getElementById("waitingCustomers").textContent =
+            data.waitingCustomers ?? 0;
+
+        document.getElementById("servingCustomers").textContent =
+            data.servingCustomers ?? 0;
+
+        document.getElementById("completedCustomers").textContent =
+            data.completedCustomers ?? 0;
+
+        document.getElementById("skippedCustomers").textContent =
+            data.skippedCustomers ?? 0;
+
+        document.getElementById("averageWait").textContent =
+            (data.averageWaitMinutes ?? 0) + " min";
+
+        updateChart(data);
+
+        message.textContent =
+            "Analytics updated successfully. Auto-refresh every 10 seconds.";
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+    }
+}
+
+
+// =========================
+// INITIALIZE DASHBOARD
+// =========================
+
+initializeChart();
+
+loadBusinesses();
+
+setInterval(loadAnalytics, 10000);
+
+
+// =========================
+// QR TICKET SCANNER
+// =========================
+
+let scanner;
+let processing = false;
+
+function startScanner() {
+
+    scanner = new Html5QrcodeScanner(
+        "reader",
+        {
+            fps: 10,
+            qrbox: {
+                width: 230,
+                height: 230
+            }
+        }
+    );
+
+    scanner.render(
+        onScanSuccess,
+        function () {}
+    );
+}
+
+async function onScanSuccess(decodedText) {
+
+    if (processing) return;
+
+    processing = true;
+
+    document.getElementById("scanMessage").textContent =
+        "QR detected. Verifying ticket...";
+
+    try {
+
+        const qrData = JSON.parse(decodedText);
+
+        if (
+            qrData.system !== "QueueLess" ||
+            !qrData.queueId
+        ) {
+            throw new Error(
+                "This is not a valid QueueLess ticket."
+            );
+        }
+
+        const response = await fetch(
+            `/api/owner/verify/${encodeURIComponent(qrData.queueId)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Ticket verification failed."
+            );
+        }
+
+        document.getElementById("token").textContent =
+            data.tokenNumber;
+
+        document.getElementById("customer").textContent =
+            data.customerName;
+
+        document.getElementById("service").textContent =
+            data.serviceName;
+
+        document.getElementById("wait").textContent =
+            data.estimatedWaitMinutes + " minutes";
+
+        document.getElementById("status").textContent =
+            data.status;
+
+        document.getElementById("ticketResult").style.display =
+            "block";
+
+        document.getElementById("scanMessage").textContent =
+            "Ticket verified successfully!";
+
+        await scanner.clear();
+
+    } catch (error) {
+
+        document.getElementById("scanMessage").textContent =
+            error.message || "Unable to verify QR code.";
+
+        processing = false;
+    }
+}
+
+
+async function scanAgain() {
+
+    document.getElementById("ticketResult").style.display =
+        "none";
+
+    document.getElementById("scanMessage").textContent =
+        "Waiting for QR code...";
+
+    processing = false;
+
+    startScanner();
+}
+
+
+// =========================
+// OWNER LOGOUT
+// =========================
+
+async function logout() {
+
+    try {
+
+        const response = await fetch("/api/csrf");
+
+        if (!response.ok) {
+            throw new Error("Could not load security token.");
+        }
+
+        const data = await response.json();
+
+        await fetch("/logout", {
+            method: "POST",
+            headers: {
+                [data.parameterName]: data.token
+            }
+        });
+
+        window.location.href = "/owner-login.html";
+
+    } catch (error) {
+
+        alert("Logout failed. Please try again.");
+
+    }
+}
+
+
+startScanner();
+
+</script>
+
+</body>
+</html>

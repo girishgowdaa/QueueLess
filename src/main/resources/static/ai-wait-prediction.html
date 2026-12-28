@@ -1,0 +1,382 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Wait Prediction | QueueLess</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f5f6fc;
+            color: #19213b;
+        }
+
+        header {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(23,27,73,0.06);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #6546df;
+        }
+
+        .back {
+            text-decoration: none;
+            color: #6546df;
+            background: #eeeaff;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #7c8499;
+            line-height: 1.6;
+        }
+
+        .prediction-card {
+            background: linear-gradient(120deg, #25245f, #7048e8);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+        }
+
+        .prediction-card .small {
+            color: #ded8ff;
+            font-size: 14px;
+        }
+
+        .wait-time {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 18px 0 10px;
+        }
+
+        .prediction-label {
+            color: #ded8ff;
+            font-size: 13px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(23,27,73,0.05);
+        }
+
+        .detail-card p {
+            color: #7c8499;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .detail-card h2 {
+            font-size: 23px;
+            color: #6546df;
+        }
+
+        .info {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            line-height: 1.8;
+            color: #68718a;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .info h3 {
+            color: #19213b;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            background: #eeeaff;
+            color: #6546df;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .refresh {
+            background: #6546df;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .refresh:hover {
+            background: #5033c7;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c0392b;
+        }
+
+        @media(max-width: 600px) {
+            .prediction-card {
+                padding: 25px;
+            }
+
+            .wait-time {
+                font-size: 38px;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QueueLess.</div>
+    <a href="customer-dashboard.html" class="back">← Dashboard</a>
+</header>
+
+<main>
+
+    <section class="heading">
+        <h1>🤖 AI Waiting Time Prediction</h1>
+        <p>
+            View your estimated waiting time calculated using the
+            QueueLess machine learning prediction system.
+        </p>
+    </section>
+
+    <div id="message" class="message">
+        Loading your AI prediction...
+    </div>
+
+    <section class="prediction-card">
+        <p class="small">YOUR AI PREDICTED WAITING TIME</p>
+
+        <div class="wait-time" id="waitTime">--</div>
+
+        <p class="prediction-label" id="predictionLabel">
+            Waiting for prediction...
+        </p>
+    </section>
+
+    <section class="details">
+
+        <div class="detail-card">
+            <p>QUEUE POSITION</p>
+            <h2 id="position">--</h2>
+        </div>
+
+        <div class="detail-card">
+            <p>PEOPLE AHEAD</p>
+            <h2 id="peopleAhead">--</h2>
+        </div>
+
+        <div class="detail-card">
+            <p>QUEUE STATUS</p>
+            <h2 id="queueStatus">--</h2>
+        </div>
+
+    </section>
+
+    <section class="info">
+        <h3>How does AI prediction work?</h3>
+        QueueLess uses a trained Random Forest machine learning model
+        to estimate waiting time using queue information, service duration
+        and estimated business busy level.
+
+        <p>
+            The prediction is an estimate and may change as the queue progresses.
+        </p>
+    </section>
+
+    <button class="refresh" onclick="loadPrediction()">
+        ↻ Refresh Prediction
+    </button>
+
+</main>
+
+<script>
+
+    const customerId = localStorage.getItem("customerId");
+    const queueId = localStorage.getItem("queueId");
+
+    function formatWaitingTime(minutes) {
+
+        minutes = Math.max(0, Number(minutes) || 0);
+
+        if (minutes === 0) {
+            return "0 minutes";
+        }
+
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
+
+        if (hours > 0 && remainingMinutes > 0) {
+            return hours + " hour" + (hours > 1 ? "s" : "") +
+                   " " + remainingMinutes + " minutes";
+        }
+
+        if (hours > 0) {
+            return hours + " hour" + (hours > 1 ? "s" : "");
+        }
+
+        return minutes + " minutes";
+    }
+
+    async function loadPrediction() {
+
+        const message = document.getElementById("message");
+
+        if (!customerId || !queueId) {
+            message.textContent =
+                "No active queue found. Please join a queue first.";
+            message.className = "message error";
+
+            document.getElementById("waitTime").textContent = "--";
+            document.getElementById("predictionLabel").textContent =
+                "Join a queue to receive an AI prediction.";
+
+            return;
+        }
+
+        message.textContent = "Updating your AI prediction...";
+        message.className = "message";
+
+        try {
+
+            const response = await fetch(
+                `/api/queue/customer/${queueId}?customerId=${customerId}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve queue information.");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("position").textContent =
+                data.queuePosition ?? "--";
+
+            document.getElementById("peopleAhead").textContent =
+                data.queuePosition > 0 ? data.queuePosition - 1 : "--";
+
+            document.getElementById("queueStatus").textContent =
+                data.status || "--";
+
+            if (data.status === "WAITING") {
+
+                document.getElementById("waitTime").textContent =
+                    formatWaitingTime(data.estimatedWaitMinutes);
+
+                document.getElementById("predictionLabel").textContent =
+                    "Estimated waiting time based on AI prediction";
+
+                message.textContent =
+                    "AI prediction updated successfully.";
+
+            } else if (data.status === "SERVING") {
+
+                document.getElementById("waitTime").textContent =
+                    "Your turn";
+
+                document.getElementById("predictionLabel").textContent =
+                    "Please proceed to the service counter.";
+
+                message.textContent =
+                    "Your service is currently in progress.";
+
+            } else if (data.status === "COMPLETED") {
+
+                document.getElementById("waitTime").textContent =
+                    "Completed";
+
+                document.getElementById("predictionLabel").textContent =
+                    "Your service has been completed.";
+
+                message.textContent =
+                    "Thank you for using QueueLess.";
+
+            } else if (data.status === "SKIPPED") {
+
+                document.getElementById("waitTime").textContent =
+                    "Skipped";
+
+                document.getElementById("predictionLabel").textContent =
+                    "Your queue ticket was skipped.";
+
+                message.textContent =
+                    "Please contact the business owner for assistance.";
+
+            } else {
+
+                document.getElementById("waitTime").textContent = "--";
+                document.getElementById("predictionLabel").textContent =
+                    "Prediction is currently unavailable.";
+
+                message.textContent = "Queue status: " + data.status;
+            }
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.className = "message error";
+
+        }
+    }
+
+    loadPrediction();
+
+    // Automatically refresh every 5 seconds
+    setInterval(loadPrediction, 5000);
+
+</script>
+
+</body>
+</html>
+```

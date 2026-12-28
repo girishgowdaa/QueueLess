@@ -1,0 +1,746 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Select Business | QueueLess</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #5948e8;
+    --dark: #202943;
+    --muted: #818ba0;
+    --background: #f7f8fc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: var(--background);
+    color: var(--dark);
+}
+
+/* NAVIGATION */
+
+nav {
+    height: 75px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+    border-bottom: 1px solid #eceef5;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.logo span { color: var(--dark); }
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-right a {
+    text-decoration: none;
+    color: #657087;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nav-right a:hover { color: var(--primary); }
+
+.logout {
+    padding: 10px 17px;
+    border: 1px solid #e7e5f5;
+    border-radius: 8px;
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(120deg, #171c3b, #39318e, #6554ed);
+    color: white;
+    padding: 48px 8%;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #c9c3ff;
+    margin-bottom: 17px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    letter-spacing: -1px;
+    margin-bottom: 13px;
+}
+
+.hero p {
+    font-size: 14px;
+    color: #d7d8f1;
+    line-height: 1.8;
+}
+
+.hero-decoration {
+    position: absolute;
+    right: 10%;
+    top: -90px;
+    height: 320px;
+    width: 320px;
+    border: 50px solid #ffffff12;
+    border-radius: 50%;
+}
+
+/* MAIN */
+
+.container {
+    max-width: 1200px;
+    margin: 42px auto 65px;
+    padding: 0 25px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.business-count {
+    background: #eeebff;
+    color: var(--primary);
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* SEARCH */
+
+.search-area {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 23px;
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+}
+
+.search-box span {
+    position: absolute;
+    left: 17px;
+    top: 15px;
+    font-size: 17px;
+}
+
+.search {
+    width: 100%;
+    padding: 16px 18px 16px 48px;
+    border: 1px solid #e4e6ef;
+    border-radius: 11px;
+    background: white;
+    outline: none;
+    font-size: 13px;
+}
+
+.search:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #6557df18;
+}
+
+.clear-btn {
+    border: 1px solid #e4e6ef;
+    background: white;
+    color: #687187;
+    padding: 0 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* FILTERS */
+
+.filters {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.filter-btn {
+    padding: 10px 16px;
+    border: 1px solid #e6e7ef;
+    background: white;
+    border-radius: 25px;
+    color: #667087;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.filter-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* BUSINESS CARDS */
+
+.business-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 21px;
+}
+
+.business-card {
+    background: white;
+    border: 1px solid #eceef5;
+    border-radius: 16px;
+    padding: 24px;
+    transition: .25s;
+    display: flex;
+    flex-direction: column;
+    min-height: 245px;
+}
+
+.business-card:hover {
+    transform: translateY(-5px);
+    border-color: #cfc8ff;
+    box-shadow: 0 13px 30px #34315c12;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.business-icon {
+    height: 55px;
+    width: 55px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 27px;
+}
+
+.type-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    background: #f0edff;
+    padding: 7px 10px;
+    border-radius: 20px;
+}
+
+.business-card h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.business-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.address {
+    color: #8b93a5;
+    font-size: 11px;
+    margin-top: -9px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.choose-btn {
+    width: 100%;
+    margin-top: auto;
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.choose-btn:hover { background: #4636c9; }
+
+.choose-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* STATES */
+
+.state-message {
+    display: none;
+    background: white;
+    border: 1px solid #eceef5;
+    border-radius: 14px;
+    text-align: center;
+    padding: 45px 20px;
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.state-message h3 {
+    color: var(--dark);
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.state-icon {
+    font-size: 33px;
+    margin-bottom: 12px;
+}
+
+.retry-btn {
+    margin-top: 15px;
+    background: var(--primary);
+    color: white;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* FOOTER */
+
+footer {
+    background: #171b35;
+    color: #aeb4cb;
+    text-align: center;
+    padding: 25px;
+    font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 900px) {
+    .business-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 600px) {
+    nav { padding: 0 5%; }
+    .nav-right { gap: 13px; }
+    .nav-right a { font-size: 11px; }
+
+    .hero { padding: 42px 6%; }
+    .hero h1 { font-size: 30px; }
+    .hero-decoration { display: none; }
+
+    .container {
+        margin-top: 30px;
+        padding: 0 16px;
+    }
+
+    .business-grid { grid-template-columns: 1fr; }
+
+    .section-heading h2 { font-size: 20px; }
+    .search-area { gap: 7px; }
+    .clear-btn { padding: 0 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <a href="index.html" class="logo">Queue<span>Less.</span></a>
+
+    <div class="nav-right">
+        <a href="customer-dashboard.html">Dashboard</a>
+        <a href="index.html">Home</a>
+        <a href="#" class="logout" onclick="logout(event)">Logout</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">YOUR NEXT SERVICE STARTS HERE</div>
+
+        <h1>Choose Your Business</h1>
+
+        <p>
+            Find the service you need, select your preferred business
+            and get your digital queue ticket in just a few clicks.
+        </p>
+    </div>
+
+    <div class="hero-decoration"></div>
+</section>
+
+<main class="container">
+
+    <div class="section-heading">
+        <div>
+            <h2>Explore Businesses</h2>
+            <p>Choose a business to view its available services.</p>
+        </div>
+
+        <div class="business-count" id="businessCount">
+            Loading businesses...
+        </div>
+    </div>
+
+    <div class="search-area">
+        <div class="search-box">
+            <span>⌕</span>
+            <input
+                type="text"
+                class="search"
+                id="searchInput"
+                placeholder="Search by business name, category or location..."
+                autocomplete="off"
+            >
+        </div>
+
+        <button class="clear-btn" onclick="clearSearch()">
+            Clear
+        </button>
+    </div>
+
+    <div class="filters" id="filterButtons">
+        <button class="filter-btn active" data-category="All">
+            All Businesses
+        </button>
+    </div>
+
+    <div class="business-grid" id="businessGrid"></div>
+
+    <div class="state-message" id="loadingMessage">
+        <div class="state-icon">⏳</div>
+        <h3>Finding Businesses</h3>
+        Please wait while we load available businesses.
+    </div>
+
+    <div class="state-message" id="emptyMessage">
+        <div class="state-icon">🔍</div>
+        <h3>No Businesses Found</h3>
+        Try another business name or category.
+    </div>
+
+    <div class="state-message" id="errorMessage">
+        <div class="state-icon">⚠️</div>
+        <h3>Unable to Load Businesses</h3>
+        Please check your connection and try again.
+        <br>
+        <button class="retry-btn" onclick="loadBusinesses()">
+            Try Again
+        </button>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 QueueLess | Smart Queues. Less Waiting.
+</footer>
+
+<script>
+const customerId = localStorage.getItem("customerId");
+
+if (!customerId) {
+    window.location.replace("customer-login.html");
+}
+
+const icons = {
+    hospital: { icon: "🏥", color: "#e9efff" },
+    salon: { icon: "💇", color: "#fbeafa" },
+    restaurant: { icon: "🍽️", color: "#fff1e1" },
+    banking: { icon: "🏦", color: "#e6f8ef" },
+    government: { icon: "🏛️", color: "#f0edff" },
+    automobile: { icon: "🚗", color: "#fff7dc" },
+    retail: { icon: "🛍️", color: "#e4f8fb" },
+    education: { icon: "🎓", color: "#ffe9e9" }
+};
+
+let businesses = [];
+let selectedCategory = "All";
+
+const grid = document.getElementById("businessGrid");
+const searchInput = document.getElementById("searchInput");
+
+function getBusinessIcon(type) {
+    const key = String(type || "").toLowerCase().trim();
+
+    return icons[key] || {
+        icon: "🏢",
+        color: "#f0edff"
+    };
+}
+
+function showState(state) {
+    document.getElementById("loadingMessage").style.display =
+        state === "loading" ? "block" : "none";
+
+    document.getElementById("emptyMessage").style.display =
+        state === "empty" ? "block" : "none";
+
+    document.getElementById("errorMessage").style.display =
+        state === "error" ? "block" : "none";
+}
+
+async function loadBusinesses() {
+    grid.innerHTML = "";
+    showState("loading");
+
+    document.getElementById("businessCount").textContent =
+        "Loading businesses...";
+
+    try {
+        const response = await fetch("/api/businesses");
+
+        if (!response.ok) {
+            throw new Error("Business API returned an error");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid business data");
+        }
+
+        businesses = data.filter(business =>
+            business.active !== false
+        );
+
+        createFilters();
+        filterBusinesses();
+
+    } catch (error) {
+        console.error("Business loading error:", error);
+
+        businesses = [];
+        grid.innerHTML = "";
+
+        document.getElementById("businessCount").textContent =
+            "Unavailable";
+
+        showState("error");
+    }
+}
+
+function createFilters() {
+    const filterContainer = document.getElementById("filterButtons");
+
+    filterContainer.innerHTML = "";
+
+    const categories = [
+        "All",
+        ...new Set(
+            businesses
+                .map(b => b.businessType)
+                .filter(Boolean)
+                .sort()
+        )
+    ];
+
+    categories.forEach(category => {
+        const button = document.createElement("button");
+
+        button.className =
+            "filter-btn" +
+            (category === selectedCategory ? " active" : "");
+
+        button.textContent =
+            category === "All" ? "All Businesses" : category;
+
+        button.dataset.category = category;
+
+        button.addEventListener("click", () => {
+            selectedCategory = category;
+
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.classList.toggle(
+                    "active",
+                    btn.dataset.category === category
+                );
+            });
+
+            filterBusinesses();
+        });
+
+        filterContainer.appendChild(button);
+    });
+
+    if (!categories.includes(selectedCategory)) {
+        selectedCategory = "All";
+    }
+}
+
+function filterBusinesses() {
+    const search = searchInput.value.toLowerCase().trim();
+
+    const filtered = businesses.filter(business => {
+        const name = String(business.businessName || "").toLowerCase();
+        const type = String(business.businessType || "").toLowerCase();
+        const address = String(business.address || "").toLowerCase();
+
+        const matchesSearch =
+            name.includes(search) ||
+            type.includes(search) ||
+            address.includes(search);
+
+        const matchesCategory =
+            selectedCategory === "All" ||
+            business.businessType === selectedCategory;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    displayBusinesses(filtered);
+}
+
+function displayBusinesses(list) {
+    grid.innerHTML = "";
+
+    document.getElementById("businessCount").textContent =
+        list.length + (list.length === 1 ? " Business" : " Businesses");
+
+    if (list.length === 0) {
+        showState("empty");
+        return;
+    }
+
+    showState("none");
+
+    list.forEach(business => {
+        const card = document.createElement("article");
+        card.className = "business-card";
+
+        const iconInfo = getBusinessIcon(business.businessType);
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const iconBox = document.createElement("div");
+        iconBox.className = "business-icon";
+        iconBox.style.background = iconInfo.color;
+        iconBox.textContent = iconInfo.icon;
+
+        const type = document.createElement("span");
+        type.className = "type-label";
+        type.textContent = business.businessType || "Business";
+
+        top.append(iconBox, type);
+
+        const name = document.createElement("h3");
+        name.textContent = business.businessName || "Unnamed Business";
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Select this business to explore its available services.";
+
+        const address = document.createElement("div");
+        address.className = "address";
+        address.textContent = "📍 " + (business.address || "Address not available");
+
+        const button = document.createElement("button");
+        button.className = "choose-btn";
+        button.textContent = "View Services →";
+
+        button.addEventListener("click", () => {
+            selectBusiness(business, button);
+        });
+
+        card.append(top, name, description, address, button);
+        grid.appendChild(card);
+    });
+}
+
+function selectBusiness(business, button) {
+    if (!business.id) {
+        alert("Business information is incomplete. Please try again.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Opening Services...";
+
+    localStorage.setItem("selectedBusinessId", business.id);
+    localStorage.setItem("selectedBusinessName", business.businessName);
+
+    window.location.href = "service-selection.html";
+}
+
+function clearSearch() {
+    searchInput.value = "";
+    selectedCategory = "All";
+
+    createFilters();
+    filterBusinesses();
+}
+
+searchInput.addEventListener("input", filterBusinesses);
+
+function logout(event) {
+    event.preventDefault();
+
+    localStorage.removeItem("customerId");
+    localStorage.removeItem("customerName");
+
+    window.location.href = "customer-login.html";
+}
+
+loadBusinesses();
+</script>
+
+</body>
+</html>
+```

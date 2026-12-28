@@ -1,0 +1,451 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Queue Ticket | QueueLess</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f1f2fa;
+    color: #20213a;
+    min-height: 100vh;
+}
+
+header {
+    background: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #635bdb;
+}
+
+.home-link {
+    color: #635bdb;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 550px;
+    margin: 45px auto;
+    padding: 0 18px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: #85889b;
+    font-size: 14px;
+}
+
+.ticket {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(35,35,90,0.10);
+}
+
+.ticket-top {
+    background: linear-gradient(125deg, #5148c9, #8875ef);
+    color: white;
+    padding: 28px;
+    text-align: center;
+}
+
+.confirmed {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.token-label {
+    font-size: 12px;
+    opacity: 0.85;
+    letter-spacing: 2px;
+}
+
+.token {
+    font-size: 39px;
+    font-weight: 800;
+    margin: 8px 0;
+    letter-spacing: 1px;
+}
+
+.ticket-top p {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.ticket-body {
+    padding: 27px;
+}
+
+.customer {
+    margin-bottom: 25px;
+}
+
+.small-label {
+    font-size: 10px;
+    color: #9294a8;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.customer h3 {
+    font-size: 17px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 23px 15px;
+}
+
+.detail-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #282943;
+    overflow-wrap: anywhere;
+}
+
+.ticket-divider {
+    border-top: 2px dashed #d9d9e7;
+    margin: 27px -27px;
+    position: relative;
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    background: #f1f2fa;
+    border-radius: 50%;
+}
+
+.ticket-divider::before {
+    left: -10px;
+}
+
+.ticket-divider::after {
+    right: -10px;
+}
+
+.qr-section {
+    text-align: center;
+}
+
+.qr-section h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.qr-section p {
+    font-size: 12px;
+    color: #85889b;
+    margin-bottom: 16px;
+}
+
+#qrcode {
+    display: flex;
+    justify-content: center;
+    min-height: 150px;
+    align-items: center;
+}
+
+#qrcode img,
+#qrcode canvas {
+    margin: auto;
+    padding: 8px;
+    background: white;
+}
+
+.qr-note {
+    font-size: 11px;
+    color: #85889b;
+    margin-top: 12px;
+}
+
+.ticket-footer {
+    background: #f8f8fc;
+    padding: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: #777b91;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.actions button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.print-btn {
+    background: #635bdb;
+    color: white;
+}
+
+.dashboard-btn {
+    background: white;
+    color: #635bdb;
+    border: 1px solid #dedcf8 !important;
+}
+
+.error {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    color: #b42318;
+}
+
+@media(max-width:480px) {
+    .token {
+        font-size: 32px;
+    }
+
+    .ticket-body {
+        padding: 22px;
+    }
+
+    .ticket-divider {
+        margin-left: -22px;
+        margin-right: -22px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+    }
+
+    header, .heading, .actions {
+        display: none !important;
+    }
+
+    .container {
+        margin: 0 auto;
+        max-width: 450px;
+    }
+
+    .ticket {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    .ticket-divider::before,
+    .ticket-divider::after {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QueueLess.</div>
+    <a class="home-link" href="customer-dashboard.html">
+        My Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Your Digital Queue Ticket</h1>
+        <p>Your place in the queue is reserved.</p>
+    </div>
+
+    <div id="ticketArea">
+        <div class="ticket">
+
+            <div class="ticket-top">
+                <div class="confirmed">✓ QUEUE CONFIRMED</div>
+                <div class="token-label">YOUR TOKEN NUMBER</div>
+                <div class="token" id="tokenNumber">Loading...</div>
+                <p>Please keep this ticket for verification.</p>
+            </div>
+
+            <div class="ticket-body">
+
+                <div class="customer">
+                    <div class="small-label">CUSTOMER NAME</div>
+                    <h3 id="customerName">Loading...</h3>
+                </div>
+
+                <div class="details">
+
+                    <div>
+                        <div class="small-label">BUSINESS</div>
+                        <div class="detail-value" id="businessName">-</div>
+                    </div>
+
+                    <div>
+                        <div class="small-label">SERVICE</div>
+                        <div class="detail-value" id="serviceName">-</div>
+                    </div>
+
+                    <div>
+                        <div class="small-label">QUEUE POSITION</div>
+                        <div class="detail-value" id="queuePosition">-</div>
+                    </div>
+
+                    <div>
+                        <div class="small-label">ESTIMATED WAIT</div>
+                        <div class="detail-value" id="waitTime">-</div>
+                    </div>
+
+                    <div>
+                        <div class="small-label">QUEUE STATUS</div>
+                        <div class="detail-value" id="queueStatus">Waiting</div>
+                    </div>
+
+                    <div>
+                        <div class="small-label">TICKET ID</div>
+                        <div class="detail-value" id="ticketId">-</div>
+                    </div>
+
+                </div>
+
+                <div class="ticket-divider"></div>
+
+                <div class="qr-section">
+                    <h3>Show this QR code</h3>
+                    <p>Ask the business owner to scan your ticket.</p>
+
+                    <div id="qrcode"></div>
+
+                    <div class="qr-note">
+                        Keep this QR code ready when you arrive.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ticket-footer">
+                Thank you for choosing QueueLess!<br>
+                Smart queues. Less waiting.
+            </div>
+
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="print-btn" onclick="window.print()">
+            Print Ticket
+        </button>
+
+        <button class="dashboard-btn"
+                onclick="window.location.href='customer-dashboard.html'">
+            Go to Dashboard
+        </button>
+    </div>
+
+</div>
+
+<script>
+const token = localStorage.getItem("queueToken");
+const queueId = localStorage.getItem("queueId");
+
+if (!token || !queueId) {
+    document.getElementById("ticketArea").innerHTML =
+        '<div class="error">Ticket details not found. Please join a queue first.</div>';
+} else {
+    document.getElementById("tokenNumber").textContent = token;
+
+    document.getElementById("customerName").textContent =
+        localStorage.getItem("ticketCustomerName") || "Customer";
+
+    document.getElementById("businessName").textContent =
+        localStorage.getItem("selectedBusinessName") || "Business";
+
+    document.getElementById("serviceName").textContent =
+        localStorage.getItem("selectedServiceName") || "Service";
+
+    document.getElementById("queuePosition").textContent =
+        localStorage.getItem("ticketQueuePosition") || "-";
+
+    document.getElementById("waitTime").textContent =
+        (localStorage.getItem("ticketWaitTime") || "0") + " minutes";
+
+    document.getElementById("queueStatus").textContent =
+        "WAITING";
+
+    document.getElementById("ticketId").textContent =
+        queueId;
+
+    const qrData = JSON.stringify({
+        system: "QueueLess",
+        queueId: queueId,
+        tokenNumber: token
+    });
+
+    if (typeof QRCode !== "undefined") {
+        new QRCode(document.getElementById("qrcode"), {
+            text: qrData,
+            width: 150,
+            height: 150,
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    } else {
+        document.getElementById("qrcode").textContent =
+            "QR code library could not load. Please refresh the page.";
+    }
+}
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,821 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QueueLess | Smart Queue Management</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #5948e8;
+    --dark: #171c3b;
+    --text: #202943;
+    --muted: #7d879d;
+    --background: #f7f8fc;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+
+a { text-decoration: none; }
+
+/* NAVIGATION */
+
+nav {
+    min-height: 76px;
+    padding: 0 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border-bottom: 1px solid #eceef5;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.logo span { color: var(--dark); }
+
+.navlinks {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.navlinks a {
+    color: #657087;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.navlinks a:hover { color: var(--primary); }
+
+.navlinks .owner-link { color: var(--primary); }
+
+.navlinks .login {
+    padding: 12px 21px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+}
+
+/* HERO */
+
+.hero {
+    margin: 35px 8%;
+    min-height: 455px;
+    border-radius: 24px;
+    padding: 65px;
+    background: linear-gradient(120deg, #151a39, #37318b, #6554ed);
+    color: white;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    max-width: 620px;
+    position: relative;
+    z-index: 2;
+}
+
+.eyebrow {
+    color: #d2ceff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 55px);
+    line-height: 1.16;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+}
+
+.hero h1 span { color: #bcb4ff; }
+
+.hero p {
+    max-width: 550px;
+    color: #d9daf4;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 30px;
+}
+
+.buttons {
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 23px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn:hover { transform: translateY(-2px); }
+
+.btn-white {
+    background: white;
+    color: #4939d1;
+}
+
+.btn-outline {
+    border: 1px solid #ffffff75;
+    color: white;
+}
+
+.hero-decoration {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    right: 8%;
+    top: 55px;
+    border: 55px solid #ffffff12;
+    border-radius: 50%;
+}
+
+.hero-decoration::after {
+    content: "QL";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 100px;
+    font-weight: 800;
+    color: #ffffff18;
+}
+
+/* STATS */
+
+.stats {
+    margin: 0 8% 45px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.stat {
+    background: white;
+    border: 1px solid #eceef5;
+    border-radius: 13px;
+    padding: 22px;
+    text-align: center;
+}
+
+.stat h2 {
+    color: var(--primary);
+    font-size: 25px;
+    margin-bottom: 7px;
+}
+
+.stat p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* COMMON SECTION */
+
+.section { padding: 35px 8% 55px; }
+
+.heading { margin-bottom: 27px; }
+
+.heading h2 {
+    font-size: 27px;
+    letter-spacing: -.7px;
+    margin-bottom: 9px;
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* BUSINESS CATEGORIES */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 25px 22px;
+    border: 1px solid #eceef5;
+    border-radius: 15px;
+    transition: .25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px #20254b10;
+    border-color: #dcd7ff;
+}
+
+.icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+}
+
+.blue { background: #e9efff; }
+.pink { background: #fbeafa; }
+.orange { background: #fff1e1; }
+.green { background: #e6f8ef; }
+.purple { background: #f0edff; }
+.yellow { background: #fff7dc; }
+.cyan { background: #e4f8fb; }
+.red { background: #ffe9e9; }
+
+.card h3 {
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    min-height: 42px;
+}
+
+.card a {
+    display: inline-block;
+    margin-top: 17px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* FEATURES */
+
+.features {
+    background: white;
+    padding: 55px 8%;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.feature {
+    padding: 25px;
+    border: 1px solid #eceef5;
+    border-radius: 14px;
+}
+
+.feature-icon {
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+.feature h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.feature p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* HOW IT WORKS */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.step {
+    padding: 25px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #eceef5;
+}
+
+.step-number {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: #eeebff;
+    color: var(--primary);
+    font-weight: 800;
+    border-radius: 11px;
+    margin-bottom: 17px;
+}
+
+.step h3 {
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+.step p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* AI SECTION */
+
+.ai {
+    margin: 30px 8% 60px;
+    padding: 37px;
+    border-radius: 18px;
+    background: linear-gradient(110deg, #f0edff, #ffffff);
+    border: 1px solid #e5e0ff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.ai h3 {
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.ai p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 700px;
+}
+
+.ai-symbol {
+    font-size: 39px;
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #13172f;
+    color: #aeb4cb;
+    padding: 38px 8% 25px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.footer-brand h2 {
+    color: white;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.footer-brand p {
+    font-size: 12px;
+    line-height: 1.8;
+    max-width: 300px;
+}
+
+.footer-links h4 {
+    color: white;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.footer-links a {
+    display: block;
+    color: #aeb4cb;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.footer-links a:hover { color: white; }
+
+.copyright {
+    text-align: center;
+    border-top: 1px solid #ffffff18;
+    padding-top: 22px;
+    font-size: 11px;
+}
+
+/* MOBILE */
+
+@media(max-width: 1000px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-decoration { right: -10%; opacity: .5; }
+}
+
+@media(max-width: 700px) {
+    nav { padding: 0 5%; }
+    .navlinks { gap: 13px; }
+    .navlinks a:not(.login) { display: none; }
+
+    .hero {
+        margin: 20px 5%;
+        padding: 45px 27px;
+        min-height: 400px;
+    }
+
+    .hero-decoration { display: none; }
+
+    .stats {
+        margin: 0 5% 30px;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section { padding: 30px 5% 40px; }
+
+    .features { padding: 40px 5%; }
+
+    .feature-grid, .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .ai {
+        margin-left: 5%;
+        margin-right: 5%;
+        padding: 25px;
+    }
+
+    .ai {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    footer { padding: 35px 5% 22px; }
+}
+
+@media(max-width: 420px) {
+    .grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 35px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav>
+    <a href="index.html" class="logo">Queue<span>Less.</span></a>
+
+    <div class="navlinks">
+        <a href="#home">Home</a>
+        <a href="#services">Businesses</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="owner-login.html" class="owner-link">Owner</a>
+        <a href="customer-login.html" class="login">Sign In →</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+    <div class="hero-content">
+
+        <div class="eyebrow">SMART QUEUE MANAGEMENT PLATFORM</div>
+
+        <h1>Your Time Matters.<br><span>Waiting Doesn't.</span></h1>
+
+        <p>
+            Say goodbye to long waiting lines. Join digital queues,
+            receive smart tickets, track your position in real time
+            and get AI-powered waiting time predictions.
+        </p>
+
+        <div class="buttons">
+            <a href="customer-register.html" class="btn btn-white">
+                Get Started →
+            </a>
+
+            <a href="#services" class="btn btn-outline">
+                Explore Businesses
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-decoration"></div>
+</section>
+
+<!-- PLATFORM HIGHLIGHTS -->
+
+<section class="stats">
+
+    <div class="stat">
+        <h2>8+</h2>
+        <p>Business Categories</p>
+    </div>
+
+    <div class="stat">
+        <h2>AI</h2>
+        <p>Wait Time Prediction</p>
+    </div>
+
+    <div class="stat">
+        <h2>QR</h2>
+        <p>Digital Ticket Verification</p>
+    </div>
+
+    <div class="stat">
+        <h2>24/7</h2>
+        <p>Online Queue Access*</p>
+    </div>
+
+</section>
+
+<!-- BUSINESS CATEGORIES -->
+
+<section class="section" id="services">
+
+    <div class="heading">
+        <h2>Explore Our Business Categories</h2>
+        <p>
+            One intelligent platform connecting customers with
+            everyday services.
+        </p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="icon blue">🏥</div>
+            <h3>Healthcare</h3>
+            <p>Manage hospital visits, consultations and patient queues.</p>
+            <a href="customer-login.html">Explore Healthcare →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon pink">✂️</div>
+            <h3>Salon & Beauty</h3>
+            <p>Join salon queues and track your haircut or beauty service.</p>
+            <a href="customer-login.html">Explore Salons →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon orange">🍽️</div>
+            <h3>Restaurants</h3>
+            <p>Manage restaurant waiting lists and table reservations.</p>
+            <a href="customer-login.html">Explore Restaurants →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon green">🏦</div>
+            <h3>Banking</h3>
+            <p>Reduce waiting for deposits and banking services.</p>
+            <a href="customer-login.html">Explore Banking →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon purple">🏛️</div>
+            <h3>Government</h3>
+            <p>Organize document verification and public service queues.</p>
+            <a href="customer-login.html">Explore Government →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon yellow">🚗</div>
+            <h3>Automobile</h3>
+            <p>Manage vehicle service appointments and inspection queues.</p>
+            <a href="customer-login.html">Explore Automobile →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon cyan">🛍️</div>
+            <h3>Retail & Shopping</h3>
+            <p>Organize customer assistance and billing counter queues.</p>
+            <a href="customer-login.html">Explore Retail →</a>
+        </div>
+
+        <div class="card">
+            <div class="icon red">🎓</div>
+            <h3>Education</h3>
+            <p>Manage admission enquiries and student service queues.</p>
+            <a href="customer-login.html">Explore Education →</a>
+        </div>
+
+    </div>
+</section>
+
+<!-- FEATURES -->
+
+<section class="features" id="features">
+
+    <div class="heading">
+        <h2>Everything You Need in One Platform</h2>
+        <p>
+            QueueLess makes queue management easier for customers
+            and business owners.
+        </p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature">
+            <div class="feature-icon">🎫</div>
+            <h3>Digital Queue Tickets</h3>
+            <p>
+                Generate unique queue tokens and digital tickets
+                without standing in physical lines.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <h3>Live Queue Tracking</h3>
+            <p>
+                Track your current queue position and service status
+                with automatic updates.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🤖</div>
+            <h3>AI Wait Prediction</h3>
+            <p>
+                Machine learning estimates waiting time using
+                queue size and service information.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">📱</div>
+            <h3>QR Code Verification</h3>
+            <p>
+                Business owners can scan customer tickets
+                for quick ticket verification.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">📊</div>
+            <h3>Owner Dashboard</h3>
+            <p>
+                Manage services, view queues and update
+                customer service statuses.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🔄</div>
+            <h3>Universal Queue Engine</h3>
+            <p>
+                A configurable queue system designed to support
+                multiple types of businesses.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+
+<section class="section">
+
+    <div class="heading">
+        <h2>How QueueLess Works</h2>
+        <p>Get your service in three simple steps.</p>
+    </div>
+
+    <div class="steps">
+
+        <div class="step">
+            <div class="step-number">01</div>
+            <h3>Select a Business</h3>
+            <p>
+                Sign in, choose your business category
+                and select the service you need.
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">02</div>
+            <h3>Get Your Digital Ticket</h3>
+            <p>
+                Receive your unique token number and QR code
+                with an estimated waiting time.
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">03</div>
+            <h3>Track and Get Served</h3>
+            <p>
+                Monitor your queue status and proceed
+                when the business calls your token.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- AI SECTION -->
+
+<section class="ai" id="about">
+
+    <div>
+        <h3>✦ Intelligent Queues Powered by AI</h3>
+
+        <p>
+            QueueLess integrates a Python machine learning model
+            with the Java application to estimate customer waiting
+            times based on people ahead, service duration and
+            queue activity. This helps customers plan their visits
+            more effectively.
+        </p>
+    </div>
+
+    <div class="ai-symbol">🤖</div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="footer-content">
+
+        <div class="footer-brand">
+            <h2>QueueLess.</h2>
+            <p>
+                Smart queues. Less waiting.
+                A universal queue management platform
+                for better service experiences.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h4>Quick Links</h4>
+            <a href="index.html">Home</a>
+            <a href="#services">Businesses</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+        </div>
+
+        <div class="footer-links">
+            <h4>Customer</h4>
+            <a href="customer-register.html">Register</a>
+            <a href="customer-login.html">Customer Login</a>
+            <a href="business-selection.html">Join a Queue</a>
+        </div>
+
+        <div class="footer-links">
+            <h4>Business</h4>
+            <a href="owner-login.html">Owner Login</a>
+            <a href="owner-dashboard.html">Owner Dashboard</a>
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        © 2026 QueueLess | Intelligent Queue Management Platform
+        <br><br>
+        Built to make every minute count.
+        <br>
+        *Online availability depends on deployment and server status.
+    </div>
+
+</footer>
+
+</body>
+</html>

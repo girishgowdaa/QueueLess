@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | QueueLess</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f5f6fc;
+            color: #19213b;
+        }
+
+        header {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(23, 27, 73, 0.06);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #6546df;
+        }
+
+        .logout {
+            background: #eeeaff;
+            color: #6546df;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        main {
+            padding: 45px 7%;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #25245f, #7048e8);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #e2ddff;
+            line-height: 1.7;
+        }
+
+        .section-title {
+            margin-bottom: 22px;
+            font-size: 21px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(23, 27, 73, 0.05);
+            transition: 0.25s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(23, 27, 73, 0.10);
+        }
+
+        .symbol {
+            font-size: 32px;
+            margin-bottom: 18px;
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #7c8499;
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 44px;
+        }
+
+        .card-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 16px;
+            background: #6546df;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .card-button:hover {
+            background: #5033c7;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 18px;
+            color: #16834a;
+            background: #e8f8ef;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .notification-count {
+            display: inline-block;
+            margin-top: 14px;
+            color: #6546df;
+            background: #eeeaff;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        @media(max-width: 600px) {
+            main {
+                padding: 25px 5%;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QueueLess.</div>
+    <button class="logout" onclick="logout()">Sign Out ↗</button>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h1>
+            Welcome back, <span id="customerName">Customer</span> 👋
+        </h1>
+
+        <p>
+            Manage your visits, join queues and spend less time waiting.
+        </p>
+    </section>
+
+    <h2 class="section-title">Your Dashboard</h2>
+
+    <section class="cards">
+
+        <!-- Join Queue -->
+        <div class="card">
+            <div class="symbol">🎫</div>
+            <h3>Join a Queue</h3>
+
+            <p>
+                Explore hospitals, salons, restaurants and other services.
+                Generate your digital queue token.
+            </p>
+
+            <a href="business-selection.html" class="card-button">
+                Explore Businesses →
+            </a>
+        </div>
+
+        <!-- Live Queue -->
+        <div class="card">
+            <div class="symbol">⏱️</div>
+            <h3>Live Queue Status</h3>
+
+            <p>
+                Track your token position, current status and estimated
+                waiting time in real time.
+            </p>
+
+            <a href="customer-queue-status.html" class="card-button">
+                Track My Queue →
+            </a>
+        </div>
+
+        <!-- AI Prediction -->
+        <div class="card">
+            <div class="symbol">🤖</div>
+            <h3>AI Wait Prediction</h3>
+
+            <p>
+                Get intelligent predictions of your expected waiting time
+                using our AI-powered waiting-time prediction system.
+            </p>
+
+            <a href="ai-wait-prediction.html" class="card-button">
+                View AI Prediction →
+            </a>
+
+            <span class="status">AI Enabled</span>
+        </div>
+
+        <!-- Notifications -->
+        <div class="card">
+            <div class="symbol">🔔</div>
+            <h3>Notifications</h3>
+
+            <p>
+                Receive queue confirmation, your turn alerts and
+                service completion updates.
+            </p>
+
+            <span class="notification-count">
+                Unread: <span id="unreadCount">Loading...</span>
+            </span>
+
+            <br>
+
+            <a href="customer-notifications.html" class="card-button">
+                View Notifications →
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+    // Customer Login Check
+    const customerName = localStorage.getItem("customerName");
+    const customerId = localStorage.getItem("customerId");
+
+    if (!customerName || !customerId) {
+        window.location.href = "customer-login.html";
+    } else {
+        document.getElementById("customerName").textContent = customerName;
+    }
+
+    // Load unread notification count
+    async function loadUnreadCount() {
+
+        const countElement = document.getElementById("unreadCount");
+
+        try {
+
+            const response = await fetch(
+                `/api/notifications/customer/${customerId}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load");
+            }
+
+            const data = await response.json();
+
+            countElement.textContent = data.unreadCount ?? 0;
+
+        } catch (error) {
+
+            countElement.textContent = "--";
+            console.error("Notification count error:", error);
+        }
+    }
+
+    loadUnreadCount();
+
+    // Refresh unread count periodically
+    setInterval(loadUnreadCount, 10000);
+
+    // Customer Logout
+    function logout() {
+
+        localStorage.removeItem("customerId");
+        localStorage.removeItem("customerName");
+        localStorage.removeItem("selectedBusinessId");
+        localStorage.removeItem("selectedBusinessName");
+        localStorage.removeItem("selectedServiceId");
+        localStorage.removeItem("selectedServiceName");
+        localStorage.removeItem("queueId");
+        localStorage.removeItem("queueToken");
+
+        window.location.href = "customer-login.html";
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login | QueueLess</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #171b38, #5140bd);
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 38px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #171b38;
+            margin-bottom: 30px;
+        }
+
+        .logo span {
+            color: #6652dc;
+        }
+
+        h1 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777d91;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dedfeb;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #6652dc;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 23px;
+            color: #6652dc;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        #errorMessage {
+            color: #dc2626;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="logo">Queue<span>Less</span></div>
+
+    <h1>Owner Login</h1>
+
+    <p class="subtitle">
+        Sign in to manage your business queue.
+    </p>
+
+    <p id="errorMessage"></p>
+
+    <form action="/login" method="post" id="ownerLoginForm">
+
+        <input type="hidden" name="_csrf" id="csrfToken">
+
+        <label for="username">Username</label>
+        <input type="text"
+               id="username"
+               name="username"
+               placeholder="Enter owner username"
+               autocomplete="username"
+               required>
+
+        <label for="password">Password</label>
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Enter owner password"
+               autocomplete="current-password"
+               required>
+
+        <button type="submit" id="loginButton" disabled>
+            Loading security...
+        </button>
+
+    </form>
+
+    <a href="/" class="back">← Back to QueueLess</a>
+
+</div>
+
+<script>
+    const loginButton = document.getElementById("loginButton");
+    const csrfInput = document.getElementById("csrfToken");
+    const errorMessage = document.getElementById("errorMessage");
+
+    fetch("/api/csrf", {
+        method: "GET",
+        credentials: "same-origin"
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to load security token");
+        }
+        return response.json();
+    })
+    .then(data => {
+        csrfInput.name = data.parameterName;
+        csrfInput.value = data.token;
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign In to Dashboard";
+    })
+    .catch(error => {
+        console.error("CSRF Error:", error);
+
+        errorMessage.textContent =
+            "Security setup failed. Please refresh the page.";
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Login unavailable";
+    });
+</script>
+
+</body>
+</html>

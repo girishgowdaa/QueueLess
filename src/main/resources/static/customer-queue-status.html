@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Live Queue Status | QueueLess</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f4f5fb;
+    color: #20213a;
+    min-height: 100vh;
+}
+
+header {
+    background: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #00000008;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #6655dc;
+}
+
+header a {
+    color: #6655dc;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.container {
+    max-width: 780px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.heading h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.heading p {
+    color: #77798c;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 35px #20213a0d;
+}
+
+.token-box {
+    background: linear-gradient(135deg, #6655dc, #8978f5);
+    color: white;
+    border-radius: 16px;
+    padding: 25px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.token-box p {
+    opacity: .85;
+    font-size: 14px;
+}
+
+.token-box h2 {
+    font-size: 34px;
+    margin-top: 10px;
+}
+
+.status {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 30px;
+    background: #fff0d8;
+    color: #a76500;
+    font-weight: 700;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.ai-box {
+    background: linear-gradient(135deg, #eef0ff, #f6f3ff);
+    border: 1px solid #dedaff;
+    border-radius: 16px;
+    padding: 23px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.ai-label {
+    display: inline-block;
+    background: #6655dc;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+}
+
+.ai-box h2 {
+    color: #6655dc;
+    font-size: 38px;
+    margin: 12px 0 5px;
+}
+
+.ai-box p {
+    color: #77798c;
+    font-size: 13px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.detail {
+    background: #f7f7fc;
+    padding: 20px;
+    border-radius: 13px;
+}
+
+.detail p {
+    font-size: 12px;
+    color: #85869a;
+    margin-bottom: 9px;
+}
+
+.detail h3 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.message {
+    text-align: center;
+    margin-top: 25px;
+    color: #77798c;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.error {
+    color: #d62828;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.refresh {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 12px;
+    color: #85869a;
+}
+
+.cancel-section {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.cancel-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.cancel-btn:hover {
+    background: #b92332;
+}
+
+.cancel-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.cancel-note {
+    font-size: 12px;
+    color: #85869a;
+    margin-top: 10px;
+}
+
+.success {
+    color: #16834a;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media(max-width: 500px) {
+    .details {
+        grid-template-columns: 1fr;
+    }
+
+    .heading h1 {
+        font-size: 24px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QueueLess</div>
+    <a href="customer-dashboard.html">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Live Queue Status</h1>
+        <p>Track your token with AI-powered waiting time prediction.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="token-box">
+            <p>Your Queue Token</p>
+            <h2 id="tokenNumber">Loading...</h2>
+            <span class="status" id="status">Loading</span>
+        </div>
+
+        <div class="ai-box">
+            <span class="ai-label">AI POWERED PREDICTION</span>
+            <h2 id="waitTime">--</h2>
+            <p id="waitDescription">
+                Estimated waiting time based on your current queue.
+            </p>
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <p>Customer Name</p>
+                <h3 id="customerName">--</h3>
+            </div>
+
+            <div class="detail">
+                <p>Selected Service</p>
+                <h3 id="serviceName">--</h3>
+            </div>
+
+            <div class="detail">
+                <p>Queue Position</p>
+                <h3 id="queuePosition">--</h3>
+            </div>
+
+            <div class="detail">
+                <p>People Ahead</p>
+                <h3 id="peopleAhead">--</h3>
+            </div>
+
+        </div>
+
+        <div class="cancel-section" id="cancelSection" style="display:none;">
+            <button class="cancel-btn" id="cancelButton"
+                    onclick="cancelTicket()">
+                Cancel My Ticket
+            </button>
+
+            <p class="cancel-note">
+                You can cancel your ticket only while it is waiting.
+            </p>
+        </div>
+
+        <p class="success" id="success"></p>
+
+        <p class="message" id="message">
+            Your queue information will update automatically.
+        </p>
+
+        <p class="refresh" id="lastUpdated">
+            Connecting to QueueLess...
+        </p>
+
+        <p class="error" id="error"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+const customerId = localStorage.getItem("customerId");
+const queueId = localStorage.getItem("queueId");
+
+let csrfToken = "";
+let pollingInterval = null;
+let cancellationInProgress = false;
+
+async function loadCsrfToken() {
+
+    const response = await fetch("/api/csrf");
+
+    if (!response.ok) {
+        throw new Error("Unable to obtain security token.");
+    }
+
+    const data = await response.json();
+
+    csrfToken = data.token;
+
+    if (!csrfToken) {
+        throw new Error("Security token is unavailable.");
+    }
+}
+
+function formatWaitingTime(minutes) {
+
+    const totalMinutes = Math.max(
+        0,
+        Math.round(Number(minutes) || 0)
+    );
+
+    if (totalMinutes < 60) {
+        return totalMinutes + (
+            totalMinutes === 1 ? " minute" : " minutes"
+        );
+    }
+
+    const hours = Math.floor(totalMinutes / 60);
+    const remainingMinutes = totalMinutes % 60;
+
+    let result = hours + (
+        hours === 1 ? " hour" : " hours"
+    );
+
+    if (remainingMinutes > 0) {
+        result += " " + remainingMinutes + (
+            remainingMinutes === 1 ? " minute" : " minutes"
+        );
+    }
+
+    return result;
+}
+
+if (!customerId || !queueId) {
+
+    document.getElementById("error").textContent =
+        "Queue ticket not found. Please join a queue first.";
+
+} else {
+
+    loadQueueStatus();
+
+    pollingInterval = setInterval(loadQueueStatus, 5000);
+}
+
+async function loadQueueStatus() {
+
+    try {
+
+        const response = await fetch(
+            `/api/queue/customer/${encodeURIComponent(queueId)}?customerId=${encodeURIComponent(customerId)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data === "string"
+                    ? data
+                    : "Unable to load queue status."
+            );
+        }
+
+        document.getElementById("tokenNumber").textContent =
+            data.tokenNumber;
+
+        document.getElementById("customerName").textContent =
+            data.customerName;
+
+        document.getElementById("serviceName").textContent =
+            data.serviceName;
+
+        const status = String(data.status || "").toUpperCase();
+
+        const statusElement = document.getElementById("status");
+
+        statusElement.textContent = status;
+
+        const waiting = status === "WAITING";
+
+        document.getElementById("queuePosition").textContent =
+            waiting ? data.queuePosition : "--";
+
+        document.getElementById("peopleAhead").textContent =
+            waiting ? Math.max(0, data.queuePosition - 1) : "--";
+
+        const waitTimeElement =
+            document.getElementById("waitTime");
+
+        const waitDescription =
+            document.getElementById("waitDescription");
+
+        if (waiting) {
+
+            waitTimeElement.textContent =
+                formatWaitingTime(data.estimatedWaitMinutes);
+
+            waitDescription.textContent =
+                "Estimated waiting time based on your current queue.";
+
+        } else if (status === "SERVING") {
+
+            waitTimeElement.textContent = "Your turn";
+
+            waitDescription.textContent =
+                "Your service is currently in progress.";
+
+        } else if (status === "COMPLETED") {
+
+            waitTimeElement.textContent = "Completed";
+
+            waitDescription.textContent =
+                "Your service has been successfully completed.";
+
+        } else if (status === "SKIPPED") {
+
+            waitTimeElement.textContent = "Skipped";
+
+            waitDescription.textContent =
+                "Please contact the service counter.";
+
+        } else if (status === "CANCELLED") {
+
+            waitTimeElement.textContent = "Cancelled";
+
+            waitDescription.textContent =
+                "Your queue ticket has been cancelled.";
+
+        } else {
+
+            waitTimeElement.textContent = "--";
+
+            waitDescription.textContent =
+                "Waiting time is currently unavailable.";
+        }
+
+        // Show cancellation button only for waiting tickets
+        const cancelSection =
+            document.getElementById("cancelSection");
+
+        cancelSection.style.display =
+            waiting ? "block" : "none";
+
+        if (status === "SERVING") {
+
+            statusElement.style.background = "#d9fbe7";
+            statusElement.style.color = "#16834a";
+
+            document.getElementById("message").textContent =
+                "It's your turn! Please proceed to the service counter.";
+
+        } else if (status === "COMPLETED") {
+
+            statusElement.style.background = "#e4e7ff";
+            statusElement.style.color = "#5141bd";
+
+            document.getElementById("message").textContent =
+                "Your service has been completed. Thank you for choosing QueueLess!";
+
+        } else if (status === "SKIPPED") {
+
+            statusElement.style.background = "#ffe2e2";
+            statusElement.style.color = "#c62828";
+
+            document.getElementById("message").textContent =
+                "Your token has been skipped. Please contact the service counter.";
+
+        } else if (status === "CANCELLED") {
+
+            statusElement.style.background = "#ffe2e2";
+            statusElement.style.color = "#c62828";
+
+            document.getElementById("message").textContent =
+                "Your queue ticket has been cancelled successfully.";
+
+        } else {
+
+            statusElement.style.background = "#fff0d8";
+            statusElement.style.color = "#a76500";
+
+            document.getElementById("message").textContent =
+                "Please wait. Your AI waiting-time prediction updates automatically.";
+        }
+
+        document.getElementById("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
+
+        document.getElementById("error").textContent = "";
+
+        if (status !== "WAITING" && status !== "SERVING") {
+
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                pollingInterval = null;
+            }
+        }
+
+    } catch (error) {
+
+        document.getElementById("error").textContent =
+            error.message || "Unable to connect to server.";
+    }
+}
+
+async function cancelTicket() {
+
+    if (cancellationInProgress) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to cancel your queue ticket?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const button = document.getElementById("cancelButton");
+    const errorElement = document.getElementById("error");
+    const successElement = document.getElementById("success");
+
+    cancellationInProgress = true;
+    button.disabled = true;
+    button.textContent = "Cancelling...";
+
+    errorElement.textContent = "";
+    successElement.textContent = "";
+
+    try {
+
+        await loadCsrfToken();
+
+        const response = await fetch(
+            `/api/queue/customer/${encodeURIComponent(queueId)}/cancel?customerId=${encodeURIComponent(customerId)}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof result === "string"
+                    ? result
+                    : "Unable to cancel your ticket."
+            );
+        }
+
+        successElement.textContent =
+            "Your queue ticket has been cancelled successfully!";
+
+        button.textContent = "Ticket Cancelled";
+
+        await loadQueueStatus();
+
+    } catch (error) {
+
+        errorElement.textContent =
+            error.message || "Cancellation failed. Please try again.";
+
+        button.disabled = false;
+        button.textContent = "Cancel My Ticket";
+
+    } finally {
+
+        cancellationInProgress = false;
+    }
+}
+
+</script>
+
+</body>
+</html>

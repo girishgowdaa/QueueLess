@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | QueueLess</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f6fc;
+    color: #20243a;
+}
+
+header {
+    background: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #6754db;
+}
+
+.back {
+    text-decoration: none;
+    color: #6754db;
+    font-weight: 600;
+}
+
+.container {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.heading h1 {
+    font-size: 28px;
+}
+
+.heading p {
+    color: #777b91;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.count {
+    background: #eeeaff;
+    color: #6754db;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.refresh {
+    background: #6754db;
+    color: white;
+}
+
+.enable-alert {
+    background: #20243a;
+    color: white;
+}
+
+.notification {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 16px;
+    border: 1px solid #e9e9f2;
+}
+
+.notification.unread {
+    border-left: 5px solid #6754db;
+    background: #fbfaff;
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #eeeaff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.notification-content p {
+    font-size: 14px;
+    color: #666b80;
+    line-height: 1.6;
+}
+
+.date {
+    font-size: 12px;
+    color: #999;
+    margin-top: 9px;
+}
+
+.read-btn {
+    background: #eeeaff;
+    color: #6754db;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.read-label {
+    color: #999;
+    font-size: 12px;
+    margin-top: 12px;
+    display: block;
+}
+
+.empty {
+    text-align: center;
+    background: white;
+    padding: 60px 20px;
+    border-radius: 15px;
+    color: #777b91;
+}
+
+.empty span {
+    font-size: 45px;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.empty h3 {
+    color: #20243a;
+    margin-bottom: 8px;
+}
+
+.message {
+    margin-bottom: 15px;
+    color: #6754db;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    .container {
+        margin-top: 30px;
+    }
+
+    .heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notification {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QueueLess</div>
+    <a href="customer-dashboard.html" class="back">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <div>
+            <h1>Notifications 🔔</h1>
+            <p>Stay updated with your queue activities.</p>
+        </div>
+
+        <div class="count">
+            Unread: <span id="unreadCount">0</span>
+        </div>
+    </div>
+
+    <div class="actions">
+
+        <button class="refresh" onclick="loadNotifications()">
+            ↻ Refresh
+        </button>
+
+        <button class="enable-alert" onclick="enableBrowserNotifications()">
+            🔔 Enable Browser Alerts
+        </button>
+
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div id="notificationList">
+        <div class="empty">Loading notifications...</div>
+    </div>
+
+</div>
+
+<script>
+
+const customerId = localStorage.getItem("customerId");
+
+// Remember notifications already seen during this page session
+let previousNotificationIds = null;
+
+if (!customerId) {
+    alert("Please login first.");
+    window.location.href = "customer-login.html";
+}
+
+// Enable browser notifications
+async function enableBrowserNotifications() {
+
+    if (!("Notification" in window)) {
+        alert("Your browser does not support notifications.");
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        alert("Browser notifications require HTTPS or localhost.");
+        return;
+    }
+
+    try {
+
+        const permission = await Notification.requestPermission();
+
+        if (permission === "granted") {
+
+            alert("Browser notifications enabled successfully!");
+
+            // Optional test popup
+            new Notification("QueueLess", {
+                body: "Browser alerts are now enabled!"
+            });
+
+        } else if (permission === "denied") {
+
+            alert("Notifications are blocked. Allow them in your browser site settings.");
+
+        } else {
+
+            alert("Notification permission was not granted.");
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to enable browser notifications.");
+
+    }
+}
+
+// Get notification title
+function getNotificationTitle(type) {
+
+    const titles = {
+        QUEUE_JOINED: "Queue Confirmation",
+        QUEUE_TURN: "Your Turn!",
+        QUEUE_COMPLETED: "Service Completed",
+        QUEUE_SKIPPED: "Queue Update"
+    };
+
+    return titles[type] || "New Notification";
+}
+
+// Show popup for newly received notifications
+function checkNewNotifications(notifications) {
+
+    const currentIds = notifications.map(item => item.id);
+
+    // First load: remember existing notifications.
+    // Do not show old notifications as new popups.
+    if (previousNotificationIds === null) {
+
+        previousNotificationIds = currentIds;
+        return;
+
+    }
+
+    notifications.forEach(notification => {
+
+        if (!previousNotificationIds.includes(notification.id)) {
+
+            if (
+                "Notification" in window &&
+                Notification.permission === "granted"
+            ) {
+
+                const popup = new Notification(
+                    "QueueLess - " + getNotificationTitle(notification.type),
+                    {
+                        body: notification.message,
+                        icon: "https://cdn-icons-png.flaticon.com/512/1827/1827370.png",
+                        tag: "queueless-" + notification.id
+                    }
+                );
+
+                popup.onclick = function() {
+                    window.focus();
+                    popup.close();
+                };
+
+            }
+
+        }
+
+    });
+
+    previousNotificationIds = currentIds;
+}
+
+// Load notifications from backend
+async function loadNotifications() {
+
+    if (!customerId) return;
+
+    const list = document.getElementById("notificationList");
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch(
+            `/api/notifications/customer/${encodeURIComponent(customerId)}`,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        // API directly returns an array
+        const notifications = Array.isArray(data)
+            ? data
+            : (data.notifications || []);
+
+        // Check for newly received notifications
+        checkNewNotifications(notifications);
+
+        // Calculate unread count
+        const unreadCount = notifications.filter(
+            notification => !notification.read
+        ).length;
+
+        document.getElementById("unreadCount").textContent =
+            unreadCount;
+
+        message.textContent = "";
+
+        if (notifications.length === 0) {
+
+            list.innerHTML = `
+                <div class="empty">
+                    <span>🔔</span>
+                    <h3>No notifications yet</h3>
+                    <p>Your queue updates will appear here.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        list.innerHTML = "";
+
+        notifications.forEach(notification => {
+
+            const item = document.createElement("div");
+
+            item.className = notification.read
+                ? "notification"
+                : "notification unread";
+
+            const icon =
+                notification.type === "QUEUE_JOINED" ? "🎫" :
+                notification.type === "QUEUE_TURN" ? "🔔" :
+                notification.type === "QUEUE_COMPLETED" ? "✅" :
+                notification.type === "QUEUE_SKIPPED" ? "⚠️" : "📢";
+
+            const title = getNotificationTitle(notification.type);
+
+            const date = notification.createdAt
+                ? new Date(notification.createdAt).toLocaleString()
+                : "";
+
+            const content = document.createElement("div");
+            content.className = "notification-content";
+
+            const heading = document.createElement("h3");
+            heading.textContent = title;
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = notification.message || "";
+
+            const dateElement = document.createElement("div");
+            dateElement.className = "date";
+            dateElement.textContent = date;
+
+            content.appendChild(heading);
+            content.appendChild(paragraph);
+            content.appendChild(dateElement);
+
+            if (!notification.read) {
+
+                const button = document.createElement("button");
+                button.className = "read-btn";
+                button.textContent = "Mark as Read";
+
+                button.addEventListener("click", () => {
+                    markAsRead(notification.id);
+                });
+
+                content.appendChild(button);
+
+            } else {
+
+                const label = document.createElement("span");
+                label.className = "read-label";
+                label.textContent = "✓ Read";
+
+                content.appendChild(label);
+
+            }
+
+            const iconElement = document.createElement("div");
+            iconElement.className = "notification-icon";
+            iconElement.textContent = icon;
+
+            item.appendChild(iconElement);
+            item.appendChild(content);
+
+            list.appendChild(item);
+
+        });
+
+    } catch (error) {
+
+        list.innerHTML = `
+            <div class="empty">
+                <span>⚠️</span>
+                <h3>Unable to load notifications</h3>
+                <p>${escapeHTML(error.message)}</p>
+            </div>
+        `;
+
+        message.textContent = "Please check the notification API.";
+
+    }
+}
+
+// Escape HTML
+function escapeHTML(value) {
+
+    const div = document.createElement("div");
+    div.textContent = value ?? "";
+    return div.innerHTML;
+}
+
+// Mark notification as read
+async function markAsRead(notificationId) {
+
+    try {
+
+        const response = await fetch(
+            `/api/notifications/${notificationId}/read?customerId=${encodeURIComponent(customerId)}`,
+            {
+                method: "PUT"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Could not mark notification as read. Status: " +
+                response.status
+            );
+        }
+
+        document.getElementById("message").textContent =
+            "Notification marked as read.";
+
+        await loadNotifications();
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            error.message;
+
+    }
+}
+
+// Initial load
+loadNotifications();
+
+// Automatically check for new notifications every 5 seconds
+setInterval(loadNotifications, 5000);
+
+</script>
+
+</body>
+</html>
